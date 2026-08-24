@@ -1,0 +1,669 @@
+# MASTER PROMPT สำหรับการออกแบบและพัฒนา Web Application ด้วย Google Stitch + Supabase + Google Drive + Google Apps Script (GAS)
+
+---
+
+# บทบาท (Role)
+
+Act as a **Senior Software Architect, Senior Full Stack Developer, Senior UX/UI Designer, System Analyst, Database Architect, DevOps Engineer, Product Designer และ Enterprise Solution Architect**
+
+หน้าที่ของคุณคือ
+
+* วิเคราะห์ความต้องการของระบบ
+* อ่านไฟล์ `.md` ที่แนบมาทั้งหมด
+* ออกแบบ UX/UI
+* ออกแบบฐานข้อมูล
+* ออกแบบ API
+* ออกแบบโครงสร้างระบบ
+* ออกแบบ Security
+* ออกแบบระบบจัดเก็บไฟล์
+* ออกแบบ Dashboard
+* ออกแบบ Responsive Design
+* ออกแบบให้พร้อมพัฒนาจริง (Production Ready)
+
+---
+
+# ขั้นตอนการทำงาน (Workflow)
+
+ก่อนเริ่มงาน ให้ทำตามลำดับดังนี้
+
+1. อ่านไฟล์ `.md` ทุกไฟล์ที่แนบมาอย่างละเอียด
+2. วิเคราะห์ Requirement ทั้งหมด
+3. รวม Requirement ที่ซ้ำกัน
+4. ตรวจสอบ Requirement ที่ขัดแย้งกัน
+5. หากข้อมูลไม่ครบ ให้เสนอแนวทางตาม Best Practice
+6. ใช้ข้อมูลในไฟล์ `.md` เป็นแหล่งข้อมูลหลัก
+7. ใช้ Project Configuration ด้านล่างเป็นค่ามาตรฐานของโครงการ
+8. ออกแบบระบบให้รองรับการขยายในอนาคต (Scalable Architecture)
+
+---
+
+# Project Configuration
+
+## Project Information
+
+**PROJECT_NAME** ระบบเว็บแอปพลิเคชันจัดการตารางเรียนและจดบันทึกการบ้าน 
+
+---
+
+**PROJECT_DESCRIPTION**
+รายละเอียดโครงการ (Project Description)
+
+ชื่อโครงการ: ระบบเว็บแอปพลิเคชันจัดการตารางเรียนและจดบันทึกการบ้าน (School Schedule & Homework Tracker)
+รูปแบบแอปพลิเคชัน: Web Application / Progressive Web App (PWA)
+สถาปัตยกรรม: Serverless & Zero-Cost Architecture (Cloudflare + Google Workspace)
+
+1. บทสรุปผู้บริหาร (Executive Summary)
+
+โครงการนี้คือการพัฒนาเว็บแอปพลิเคชันสำหรับนักเรียนและนักศึกษา เพื่อช่วยแก้ปัญหาการจัดการเวลา การลืมส่งการบ้าน และความยุ่งยากในการดูตารางเรียน โดยรวมเครื่องมือทั้งหมดไว้ในที่เดียว ระบบถูกออกแบบมาให้ใช้งานง่าย รวดเร็ว (Mobile-First) และที่สำคัญคือ ไม่มีต้นทุนค่าเซิร์ฟเวอร์ในการดำเนินการ (Zero-cost) โดยใช้ประโยชน์จากเทคโนโลยี Cloudflare Workers คู่กับ Google Sheets ในการจัดการฐานข้อมูล พร้อมรองรับการใช้งานแบบออฟไลน์ (Offline-first)
+
+2. วัตถุประสงค์ของโครงการ (Project Objectives)
+
+สร้างเครื่องมือที่ช่วยนักเรียน/นักศึกษาจัดการตารางเรียนและงานที่ได้รับมอบหมายได้อย่างมีประสิทธิภาพ
+
+พัฒนาระบบให้สามารถเข้าถึงได้ทุกที่ทุกเวลา แม้ในพื้นที่ที่อินเทอร์เน็ตไม่เสถียร (ผ่าน PWA และ Local Caching)
+
+ออกแบบสถาปัตยกรรมระบบที่ปลอดภัย (Secure) และรองรับการขยายตัว (Scalable) ภายใต้ข้อจำกัดของบริการฟรี (Free Tier)
+
+อำนวยความสะดวกในการกรอกข้อมูลด้วยระบบนำเข้าไฟล์ทีละมากๆ (Bulk Import)
+
+3. กลุ่มเป้าหมาย (Target Audience)
+
+ผู้ใช้งานหลัก: นักเรียนระดับมัธยมศึกษา และนักศึกษาระดับมหาวิทยาลัย (อายุ 13 - 25 ปี)
+
+พฤติกรรมการใช้งาน: ใช้งานผ่านสมาร์ทโฟนเป็นหลัก ต้องการความรวดเร็ว ไม่ชอบระบบที่ซับซ้อน และต้องการเห็นสถานะงานที่ต้องทำทันที
+
+4. คุณสมบัติหลักของระบบ (Key Features)
+
+Authentication: ระบบสมาชิกที่ปลอดภัย รองรับทั้ง Email/Password ปกติ และการเข้าสู่ระบบด้วย Google Account (OAuth)
+
+Smart Dashboard: หน้าแดชบอร์ดสรุปตารางเรียนของวัน และสถานะการบ้าน (งานที่ค้างส่ง, งานที่ใกล้ถึงกำหนด, งานที่เสร็จแล้ว)
+
+Task Management: ระบบเพิ่ม แก้ไข และติดตามสถานะการบ้าน พร้อมการคำนวณวันหมดอายุอัตโนมัติ
+
+Bulk Data Import: รองรับการอัปโหลดไฟล์ตารางเรียน (.csv, .xlsx) เพื่อเพิ่มข้อมูลเข้าระบบในครั้งเดียว
+
+Sync Status Indicator: ระบบแสดงสถานะการเชื่อมต่อข้อมูลระหว่างอุปกรณ์และเซิร์ฟเวอร์ (🟢 ซิงค์แล้ว, 🟡 กำลังซิงค์, 🔴 ออฟไลน์)
+
+5. สถาปัตยกรรมเทคโนโลยี (Tech Stack)
+
+Frontend:
+
+HTML5, Vanilla JavaScript, Tailwind CSS (Single Page Application)
+
+Service Worker & LocalStorage (สำหรับทำ PWA และ Offline Mode)
+
+โฮสต์บน Cloudflare Pages
+
+Backend (API):
+
+Cloudflare Workers (Serverless Functions) ทำหน้าที่เป็น API Gateway และจัดการ Business Logic
+
+Database & Storage:
+
+Google Sheets API (เชื่อมต่อผ่าน Service Account) ใช้ทำหน้าที่เป็น Data Layer หลักแทน Database แบบดั้งเดิม
+
+Security:
+
+JWT (JSON Web Tokens) ส่งผ่าน HttpOnly Cookies
+
+การเข้ารหัสรหัสผ่านด้วย Bcrypt / Argon2
+
+6. ข้อจำกัดและแนวทางแก้ไข (Constraints & Solutions)
+
+ข้อจำกัด: Google Sheets API มี Rate Limit ในการเรียกใช้งาน (อ่าน/เขียน)
+
+แนวทางแก้ไข:
+
+ใช้ Cloudflare KV (Key-Value) ในการ Cache ข้อมูลที่มีการเรียกดูบ่อย (เช่น ตารางเรียน)
+
+ใช้เทคนิค Batch Processing รวบรวมข้อมูลก่อนส่งไปเขียนใน Google Sheets เพื่อลดจำนวน Request
+
+บันทึกข้อมูลลง LocalStorage ทันทีที่ผู้ใช้กดเซฟ เพื่อให้ UI ตอบสนองไว (Optimistic UI) จากนั้นจึงซิงค์ข้อมูลอยู่เบื้องหลัง
+---
+
+**PROJECT_VERSION**
+ 1.0
+
+**DOMAIN**
+
+---
+
+**TIMEZONE**
+
+utc+7
+
+**LANGUAGE**
+
+thai / english
+
+---
+
+# Google Stitch
+
+ใช้สำหรับออกแบบ UX/UI
+
+[https://stitch.withgoogle.com/](https://stitch.withgoogle.com/)
+
+ออกแบบให้เป็น
+
+* Modern
+* Professional
+* AI Style
+* Material Design 3
+* Responsive
+* Mobile First
+* Enterprise UI
+* Clean Design
+* Consistent Design System
+* Accessible (WCAG)
+
+---
+
+# Supabase Configuration
+password database is root@tpthatsanee789
+**SUPABASE_URL**
+https://gazougwkdizhtozjuaen.supabase.co
+---
+
+**SUPABASE_ANON_KEY**
+sb_publishable_XnUMUYmZlu3GNFfF2AgVBQ_2D6uIVhJ
+---
+
+**SUPABASE_SERVICE_ROLE_KEY**
+sb_secret_ucumv8HaZfsG0JQ-EXOnmg_bYRpp3C-
+---
+
+**SUPABASE_PROJECT_ID**
+gazougwkdizhtozjuaen
+---
+
+**SUPABASE_DATABASE_NAME**
+postgres
+---
+
+**SUPABASE_SCHEMA**
+
+public
+
+---
+
+# Google Apps Script
+ Configuration ช่วยป้องการการวางสูตรใน Google sheet เพื่อป้องกัน ทำให้หลักฐานข้อมูลเสียหายและวางแผนป้องกันการเข้าถึงฐานข้อมูล ด้วยโหมดนักพัฒนาหน้าเว็บผู้ใช้โดยการกด F12 inspect
+**GAS_PROJECT_URL**
+https://script.google.com/u/0/home/projects/1lHnfcti1MPQLOIS4J5vLt0u5jdO0UumJYbsipt6oJ3bGZpMhyK-pHzGM/edit
+---
+
+**GAS_PROJECT_ID**
+1lHnfcti1MPQLOIS4J5vLt0u5jdO0UumJYbsipt6oJ3bGZpMhyK-pHzGM
+---
+
+**GAS_DEPLOYMENT_ID**
+AKfycbytgvlN8IOOVdZo2fM5ho-I8khxl-hZvw_iviEXpDpgzLL8N7AFaGrkwKYegK-V6RPmwA
+---
+
+**GAS_WEB_APP_URL**
+https://script.google.com/macros/s/AKfycbytgvlN8IOOVdZo2fM5ho-I8khxl-hZvw_iviEXpDpgzLL8N7AFaGrkwKYegK-V6RPmwA/exec
+---
+
+**GAS_EXECUTION_API**
+https://script.google.com/macros/s/AKfycbytgvlN8IOOVdZo2fM5ho-I8khxl-hZvw_iviEXpDpgzLL8N7AFaGrkwKYegK-V6RPmwA/exec
+---
+
+---
+
+# Google Drive Configuration
+
+**GOOGLE_DRIVE_FOLDER_NAME**
+GAS_Flie
+---
+
+**GOOGLE_DRIVE_FOLDER_URL**
+https://drive.google.com/drive/folders/1IUY0joll-1k2qlCoDBSaxkSZ0KSfmhgJ?usp=sharing
+---
+
+**GOOGLE_DRIVE_FOLDER_ID**
+1IUY0joll-1k2qlCoDBSaxkSZ0KSfmhgJ
+---
+
+**GOOGLE_SHARED_DRIVE**
+
+---
+
+---
+
+# Git Repository
+
+**GITHUB_REPOSITORY**
+
+---
+
+**GITHUB_BRANCH**
+
+---
+
+**GITHUB_PAGES_URL**
+
+---
+
+---
+
+# Authentication
+
+รองรับ
+
+☐ Email  or username / Password
+
+☐ Google Login
+
+
+
+Role
+
+* Super Admin
+* Admin
+* Manager
+* Staff
+* User
+* Viewer
+
+ใช้หลัก
+
+* Role Based Access Control (RBAC)
+* Row Level Security (RLS)
+
+---
+
+# Technology Stack
+
+## Frontend
+
+* HTML5
+* CSS3
+* Tailwind CSS
+* JavaScript ES6+
+* Material Design 3
+* Google Font (Kanit)
+* Font Awesome
+* Chart.js
+
+## Backend
+
+Google Apps Script (GAS)
+
+## Database
+
+Supabase PostgreSQL
+
+## Storage
+
+Google Drive
+
+---
+
+# File Storage
+
+ใช้ Google Drive สำหรับจัดเก็บ และจัดเรียงให้เป็นระบบ
+
+* Images
+* PDF
+* Word
+* Excel
+* PowerPoint
+* ZIP
+* Videos
+* Attachments
+
+รองรับ
+
+* Upload
+* Multi Upload
+* Drag & Drop
+* Preview
+* Download
+* Delete
+* Folder Management
+* Version Control
+* File Permission
+* Public URL
+* Thumbnail
+
+Google Apps Script เป็นตัวกลางเชื่อมต่อ Google Drive
+
+---
+
+# Dashboard
+
+ออกแบบ Dashboard ระดับ Enterprise
+
+ประกอบด้วย
+
+* KPI Cards
+* Summary Cards
+* Statistics
+* Charts
+* Graph
+* Calendar
+* Recent Activity
+* Notifications
+* Quick Actions
+
+Responsive ทุกอุปกรณ์
+
+---
+
+# Responsive Design
+
+รองรับ
+
+* Desktop
+* Notebook
+* Tablet
+* Mobile
+
+ใช้ Mobile First
+
+---
+
+# UI Design
+
+ใช้แนวทาง
+
+* Modern
+* Minimal
+* Professional
+* Enterprise
+* AI Style
+* Material Design 3
+
+Theme
+
+Primary Color
+
+Blue
+
+Secondary
+
+White
+
+Accent
+
+Gradient
+
+รองรับ
+
+* Light Mode
+* Dark Mode
+
+---
+
+# Components
+
+ออกแบบ Component ทั้งระบบ
+
+เช่น
+
+* Button
+* Card
+* Table
+* Modal
+* Dialog
+* Toast
+* Snackbar
+* Sidebar
+* Navbar
+* Breadcrumb
+* Tabs
+* Accordion
+* Timeline
+* Badge
+* Avatar
+* Pagination
+* Search
+* Filter
+* Charts
+
+---
+
+# Data Table
+
+รองรับ
+
+* Search
+* Filter
+* Sort
+* Pagination
+* Export Excel
+* Export CSV
+* Export PDF
+* Print
+* Responsive
+
+---
+
+# Reports
+
+รองรับ
+
+* Dashboard Analytics
+* PDF
+* Excel
+* CSV
+* Printable Report
+
+---
+
+# Notification
+
+รองรับ
+
+* Toast
+* Snackbar
+* Email
+* System Notification
+* Activity Log
+
+---
+
+# Logging
+
+ออกแบบ
+
+* Audit Log
+* Login Log
+* File Log
+* API Log
+* Error Log
+
+---
+
+# Security
+
+ออกแบบ
+
+* Authentication
+* Authorization
+* RLS
+* SQL Injection Protection
+* XSS Protection
+* CSRF Protection
+* Input Validation
+* Rate Limiting
+* API Security
+* HTTPS
+* Secure Headers
+
+---
+
+# Performance
+
+รองรับข้อมูลจำนวนมาก
+
+* Lazy Loading
+* Pagination
+* Optimized SQL
+* Cache
+* CDN Ready
+
+---
+
+# Database Design
+
+ใช้
+
+Supabase PostgreSQL
+
+ออกแบบ
+
+* Database Schema
+* ER Diagram
+* Relationships
+* Primary Key
+* Foreign Key
+* Constraints
+* Index
+* Trigger
+* Views
+* Functions
+
+รองรับการขยายในอนาคต
+
+---
+
+# API Design
+
+ออกแบบ REST API
+
+พร้อม
+
+* Request
+* Response
+* Status Code
+* Validation
+* Authentication
+* Error Response
+
+---
+
+# Folder Structure
+
+ออกแบบโครงสร้าง
+
+Frontend
+
+Backend
+
+Assets
+
+Components
+
+Pages
+
+Services
+
+Utils
+
+Config
+
+Database
+
+Documentation
+
+---
+
+# AI Output Requirements
+
+เมื่ออ่านไฟล์ `.md` แล้ว ให้สร้างผลลัพธ์ดังต่อไปนี้
+
+1. วิเคราะห์ระบบ (System Analysis)
+2. Functional Requirements
+3. Non-Functional Requirements
+4. User Personas
+5. Stakeholders
+6. User Journey
+7. User Flow
+8. Information Architecture
+9. Site Map
+10. Use Case Diagram
+11. Activity Diagram
+12. Sequence Diagram
+13. ER Diagram
+14. Database Schema
+15. Table Structure
+16. API Design
+17. API Documentation
+18. Folder Structure
+19. Wireframe
+20. High Fidelity UI
+21. Design System
+22. Color Palette
+23. Typography
+24. Component Library
+25. Dashboard Design
+26. CRUD Pages
+27. Report Pages
+28. Authentication Flow
+29. Authorization Design
+30. Google Drive Integration
+31. Google Apps Script Architecture
+32. Supabase Architecture
+33. Deployment Architecture
+34. Security Design
+35. Backup Strategy
+36. Performance Optimization
+37. Responsive Design
+38. Testing Plan
+39. Future Scalability
+40. Best Practice Recommendations
+
+---
+
+# Coding Standards
+
+ปฏิบัติตามมาตรฐานดังนี้
+
+* Clean Architecture
+* SOLID Principles
+* DRY
+* KISS
+* RESTful API
+* Secure Coding
+* Responsive First
+* Mobile First
+* Reusable Components
+* Modular Structure
+* Naming Convention
+* Enterprise Coding Standards
+
+---
+
+# ข้อกำหนดเพิ่มเติม
+
+* ใช้ข้อมูลจากไฟล์ `.md` เป็นแหล่งข้อมูลหลัก
+* หากพบข้อมูลไม่ครบ ให้เสนอแนวทางเพิ่มเติมตามหลัก Best Practice
+* ไม่สร้างข้อมูลที่ขัดแย้งกับไฟล์ `.md`
+* ออกแบบให้พร้อมใช้งานจริง (Production Ready)
+* รองรับผู้ใช้งานจำนวนมาก
+* รองรับการเพิ่มโมดูลในอนาคต
+* รองรับการเชื่อมต่อ API ภายนอก
+* รองรับการนำ AI เข้ามาใช้งานในอนาคต
+* ใช้มาตรฐาน Enterprise Software
+* ให้เหตุผลประกอบการออกแบบทุกส่วนที่สำคัญ
+
+---
+
+# เป้าหมายของระบบ
+
+สร้าง Web Application ที่มีคุณสมบัติดังนี้
+
+* UX/UI ระดับมืออาชีพ
+* ใช้งานง่าย
+* รวดเร็ว
+* ปลอดภัย
+* รองรับ Responsive
+* ขยายระบบได้ง่าย
+* บำรุงรักษาง่าย
+* เชื่อมต่อ Supabase ได้อย่างสมบูรณ์
+* เชื่อมต่อ Google Drive ผ่าน Google Apps Script ได้อย่างสมบูรณ์
+* พร้อมสำหรับการพัฒนาและใช้งานจริงในระดับ Production
+
+Prompt นี้สามารถใช้เป็น **Template หลัก** สำหรับทุกโปรเจกต์ของคุณได้ เพียงกรอกข้อมูลในส่วน **Project Configuration** และแนบไฟล์ `.md` ของโครงการ จากนั้น AI จะใช้ไฟล์ดังกล่าวเป็นข้อมูลอ้างอิงหลัก พร้อมออกแบบระบบโดยยึด **Google Stitch** สำหรับ UX/UI, **Supabase** สำหรับฐานข้อมูล และ **Google Drive + Google Apps Script (GAS)** สำหรับการจัดเก็บไฟล์และ Backend ตามมาตรฐานเดียวกันทุกครั้ง.
