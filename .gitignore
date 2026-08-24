@@ -1,0 +1,60 @@
+# ============================================================================
+# School Flow - Git Ignore Configuration
+# File: .gitignore
+# Purpose: Protect sensitive credentials, private documents, keys, & temp files
+# ============================================================================
+
+# 1. Private Documents & Office Files
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+*.pdf
+
+# 2. Raw Text Files & Prompts
+*.txt
+MASTER-PROMPT*.txt
+*.log
+
+# 3. Google Apps Script & Key Source Files (Protecting Credentials)
+*.gs
+
+# 4. Environment Variables & Secret Key Files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.json.key
+service-account*.json
+credentials*.json
+*.pem
+*.key
+*.p12
+
+# 5. Executables, Archives & Binary Files
+*.exe
+*.zip
+*.rar
+*.7z
+*.tar.gz
+
+# 6. Operating System & IDE Temp Files
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.tmp
+*.bak
+.vscode/
+.idea/
+*.suo
+*.user
+
+# 7. Node Modules & Build Artifacts (if applicable)
+node_modules/
+dist/
+build/
+.cache/

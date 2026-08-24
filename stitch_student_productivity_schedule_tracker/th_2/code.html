@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html class="light" lang="th"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>School Flow - แดชบอร์ด</title>
+<!-- Material Symbols for Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Fonts: Plus Jakarta Sans & Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+                  "error-container": "#ffdad6",
+                  "primary": "#0058be",
+                  "outline-variant": "#c2c6d6",
+                  "status-offline": "#EF4444",
+                  "tertiary-container": "#b75b00",
+                  "secondary-fixed": "#e1e3e4",
+                  "primary-fixed-dim": "#adc6ff",
+                  "on-secondary-fixed": "#191c1d",
+                  "on-surface": "#191b23",
+                  "subject-science": "#FFEDD5",
+                  "on-secondary-fixed-variant": "#454748",
+                  "surface-bright": "#f9f9ff",
+                  "status-syncing": "#F59E0B",
+                  "surface-container-highest": "#e1e2ec",
+                  "on-tertiary-container": "#fffbff",
+                  "surface-tint": "#005ac2",
+                  "primary-fixed": "#d8e2ff",
+                  "background": "#f9f9ff",
+                  "surface-variant": "#e1e2ec",
+                  "on-error-container": "#93000a",
+                  "status-online": "#10B981",
+                  "subject-arts": "#F3E8FF",
+                  "on-primary-container": "#fefcff",
+                  "subject-lang": "#DBEAFE",
+                  "on-error": "#ffffff",
+                  "on-secondary": "#ffffff",
+                  "on-primary-fixed": "#001a42",
+                  "surface": "#f9f9ff",
+                  "on-tertiary-fixed-variant": "#723600",
+                  "inverse-surface": "#2e3038",
+                  "surface-dim": "#d8d9e3",
+                  "on-primary-fixed-variant": "#004395",
+                  "surface-container-low": "#f2f3fd",
+                  "tertiary-fixed": "#ffdcc6",
+                  "inverse-on-surface": "#eff0fa",
+                  "on-background": "#191b23",
+                  "inverse-primary": "#adc6ff",
+                  "surface-container": "#ecedf7",
+                  "secondary-fixed-dim": "#c5c7c8",
+                  "outline": "#727785",
+                  "surface-container-high": "#e6e7f2",
+                  "on-tertiary": "#ffffff",
+                  "secondary-container": "#e1e3e4",
+                  "surface-container-lowest": "#ffffff",
+                  "on-primary": "#ffffff",
+                  "tertiary-fixed-dim": "#ffb786",
+                  "secondary": "#5c5f60",
+                  "on-tertiary-fixed": "#311400",
+                  "on-surface-variant": "#424754",
+                  "primary-container": "#2170e4",
+                  "on-secondary-container": "#626566",
+                  "error": "#ba1a1a",
+                  "tertiary": "#924700",
+                  "subject-math": "#DCFCE7"
+          },
+          "borderRadius": {
+                  "DEFAULT": "0.25rem",
+                  "lg": "0.5rem",
+                  "xl": "0.75rem",
+                  "full": "9999px"
+          },
+          "spacing": {
+                  "stack-lg": "1.5rem",
+                  "stack-md": "1rem",
+                  "gutter-grid": "1rem",
+                  "margin-page": "1.25rem",
+                  "stack-sm": "0.5rem"
+          },
+          "fontFamily": {
+                  "headline-md": ["Plus Jakarta Sans"],
+                  "label-sm": ["Inter"],
+                  "headline-lg-mobile": ["Plus Jakarta Sans"],
+                  "body-md": ["Inter"],
+                  "headline-lg": ["Plus Jakarta Sans"],
+                  "headline-sm": ["Plus Jakarta Sans"],
+                  "label-lg": ["Inter"],
+                  "body-lg": ["Inter"]
+          },
+          "fontSize": {
+                  "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                  "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                  "headline-lg-mobile": ["22px", { "lineHeight": "28px", "fontWeight": "700" }],
+                  "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                  "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                  "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                  "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                  "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    body {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #c2c6d6;
+      border-radius: 10px;
+    }
+    .active-scale:active {
+      transform: scale(0.96);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface-container-low min-h-screen font-body-md text-on-surface selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface-container-low docked full-width top-0 sticky z-40 transition-all duration-200">
+<div class="flex justify-between items-center w-full px-margin-page h-16 max-w-[1200px] mx-auto">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20">
+<img class="w-full h-full object-cover" data-alt="A professional studio portrait of a friendly university student" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBB0gmtAI01aBe6ouZ974-bI3CedN29ttGmUIRgFpfOL6b0nWXIklag_rcbc-5YowQlRDg6KFWahP_Sjxq1jRtN-7sj7rx5_unuJ7U3av7yierKyic67EgbU0GPFMRafHzvrsGYBWf6oBlOhhkZ4fY1xMsQItIdjk89dgu0Vnyp_36Tzv1-T083I2GA1WAiTEeSu7S3aZ0hddNwOfRBdKSx0jQB987PkC3xTWca8EkmVISJq0KDgqFX2A"/>
+</div>
+<div class="flex flex-col">
+<h1 class="text-headline-md font-headline-md font-bold text-primary">สวัสดี Alex!</h1>
+<span class="text-label-sm font-label-sm text-on-surface-variant">วันจันทร์ที่ 23 ต.ค.</span>
+</div>
+</div>
+<div class="flex items-center gap-2 px-3 py-1 bg-surface-container rounded-full">
+<span class="w-2 h-2 rounded-full bg-status-online shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">🟢 ออนไลน์</span>
+</div>
+</div>
+</header>
+<main class="max-w-[1200px] mx-auto px-margin-page py-6 space-y-8 pb-24">
+<!-- Stats Grid: Bento Style -->
+<section class="grid grid-cols-3 gap-3">
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-outline-variant/20 active-scale transition-transform">
+<span class="text-label-sm font-label-sm text-on-surface-variant block mb-1">เสร็จสิ้น</span>
+<div class="flex items-end justify-between">
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-status-online">12</span>
+<span class="material-symbols-outlined text-status-online/40">check_circle</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-outline-variant/20 active-scale transition-transform">
+<span class="text-label-sm font-label-sm text-on-surface-variant block mb-1">รอกระทำ</span>
+<div class="flex items-end justify-between">
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-primary">5</span>
+<span class="material-symbols-outlined text-primary/40">pending_actions</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-outline-variant/20 active-scale transition-transform">
+<span class="text-label-sm font-label-sm text-on-surface-variant block mb-1">เลยกำหนด</span>
+<div class="flex items-end justify-between">
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-error">1</span>
+<span class="material-symbols-outlined text-error/40">report</span>
+</div>
+</div>
+</section>
+<!-- Today's Schedule -->
+<section>
+<div class="flex justify-between items-center mb-4">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">ตารางเรียนวันนี้</h2>
+<button class="text-primary font-label-lg text-label-lg hover:underline transition-all">ดูทั้งหมด</button>
+</div>
+<div class="space-y-3">
+<!-- Schedule Card 1 -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border-l-4 border-subject-math flex justify-between items-center active-scale transition-transform">
+<div class="flex flex-col gap-1">
+<span class="text-label-lg font-label-lg text-on-surface">แคลคูลัส 2</span>
+<div class="flex items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>09:00 AM - 10:30 AM</span>
+</div>
+</div>
+<div class="bg-surface-container px-3 py-1 rounded-lg">
+<span class="text-label-sm font-label-sm font-bold text-on-surface-variant">RM 402</span>
+</div>
+</div>
+<!-- Schedule Card 2 -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border-l-4 border-subject-science flex justify-between items-center active-scale transition-transform">
+<div class="flex flex-col gap-1">
+<span class="text-label-lg font-label-lg text-on-surface">เคมีอินทรีย์</span>
+<div class="flex items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>11:00 AM - 12:30 PM</span>
+</div>
+</div>
+<div class="bg-surface-container px-3 py-1 rounded-lg">
+<span class="text-label-sm font-label-sm font-bold text-on-surface-variant">LAB 12</span>
+</div>
+</div>
+<!-- Schedule Card 3 -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border-l-4 border-subject-lang flex justify-between items-center opacity-60 active-scale transition-transform">
+<div class="flex flex-col gap-1">
+<span class="text-label-lg font-label-lg text-on-surface line-through">วรรณกรรมฝรั่งเศส</span>
+<div class="flex items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>02:00 PM - 03:30 PM</span>
+</div>
+</div>
+<div class="bg-error-container px-3 py-1 rounded-lg">
+<span class="text-label-sm font-label-sm font-bold text-error">ยกเลิกแล้ว</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Upcoming Homework -->
+<section>
+<div class="flex justify-between items-center mb-4">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">งานที่กำลังจะมาถึง</h2>
+<button class="text-primary font-label-lg text-label-lg hover:underline transition-all">แสดงที่เสร็จแล้ว</button>
+</div>
+<div class="space-y-3">
+<!-- Homework Card 1 (Soon) -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex items-start gap-4 active-scale transition-transform group">
+<button class="mt-1 flex-shrink-0 w-6 h-6 rounded-full border-2 border-outline flex items-center justify-center transition-all duration-200" onclick="this.classList.toggle('bg-primary'); this.classList.toggle('border-primary'); this.querySelector('span').classList.toggle('hidden');">
+<span class="material-symbols-outlined text-white text-[18px] hidden">check</span>
+</button>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-body-lg font-body-lg font-semibold text-on-surface">รายงานแล็บ: จลนพลศาสตร์เอนไซม์</h3>
+<span class="bg-subject-science text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider text-tertiary">วิทยาศาสตร์</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-1 text-label-sm font-label-sm text-status-syncing font-semibold">
+<span class="material-symbols-outlined text-[14px]">event_upcoming</span>
+<span>กำหนดส่งใน 3 ชม.</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">23 ต.ค.</span>
+</div>
+</div>
+</div>
+<!-- Homework Card 2 (Overdue) -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex items-start gap-4 active-scale transition-transform group">
+<button class="mt-1 flex-shrink-0 w-6 h-6 rounded-full border-2 border-error flex items-center justify-center">
+<span class="material-symbols-outlined text-error text-[18px]">priority_high</span>
+</button>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-body-lg font-body-lg font-semibold text-on-surface">แบบฝึกหัดคณิตศาสตร์ ชุดที่ 4</h3>
+<span class="bg-subject-math text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider text-on-primary-fixed-variant">คณิต</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-1 text-label-sm font-label-sm text-error font-semibold">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+<span>เลยกำหนด - 1 วัน</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">22 ต.ค.</span>
+</div>
+</div>
+</div>
+<!-- Homework Card 3 (Normal) -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex items-start gap-4 active-scale transition-transform group">
+<button class="mt-1 flex-shrink-0 w-6 h-6 rounded-full border-2 border-outline flex items-center justify-center transition-all duration-200" onclick="this.classList.toggle('bg-primary'); this.classList.toggle('border-primary'); this.querySelector('span').classList.toggle('hidden');">
+<span class="material-symbols-outlined text-white text-[18px] hidden">check</span>
+</button>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-body-lg font-body-lg font-semibold text-on-surface">ร่างเรียงความประวัติศาสตร์</h3>
+<span class="bg-subject-arts text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider text-on-tertiary-fixed-variant">ศิลปะ</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-1 text-label-sm font-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+<span>กำหนดส่งใน 2 วัน</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">25 ต.ค.</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- FAB -->
+<button class="fixed bottom-24 right-6 w-14 h-14 bg-primary text-white rounded-full shadow-lg flex items-center justify-center active:scale-95 transition-transform z-50 hover:bg-primary-container" title="เพิ่มงานใหม่">
+<span class="material-symbols-outlined text-[32px]">add</span>
+</button>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full bg-surface-container-lowest dark:bg-surface-container-low flex justify-around items-center px-4 py-3 z-50 shadow-[0_-4px_16px_rgba(0,0,0,0.05)] md:hidden">
+<!-- Home Active -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-2xl px-6 py-1 transition-all duration-150 scale-95" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-sm text-label-sm">หน้าแรก</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-xl px-4 py-1" href="#">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-label-sm text-label-sm">ตารางเรียน</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-xl px-4 py-1" href="#">
+<span class="material-symbols-outlined">assignment</span>
+<span class="font-label-sm text-label-sm">งาน</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-xl px-4 py-1" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">โปรไฟล์</span>
+</a>
+</nav>
+<!-- Interaction Scripts -->
+<script>
+    // Subtle entry animations
+    document.addEventListener('DOMContentLoaded', () => {
+      const cards = document.querySelectorAll('section > div > div');
+      cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(10px)';
+        card.style.transition = 'all 0.4s ease-out';
+        card.style.transitionDelay = `${index * 50}ms`;
+        
+        setTimeout(() => {
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+        }, 100);
+      });
+    });
+
+    // Mock toggle online status
+    const onlineBadge = document.querySelector('.bg-status-online');
+    let status = true;
+    setInterval(() => {
+      if(Math.random() > 0.95) {
+        status = !status;
+        onlineBadge.style.backgroundColor = status ? '#10B981' : '#F59E0B';
+        onlineBadge.nextElementSibling.innerText = status ? '🟢 ออนไลน์' : '🟡 กำลังซิงค์';
+      }
+    }, 5000);
+  </script>
+</body></html>

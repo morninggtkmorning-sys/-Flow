@@ -1,0 +1,124 @@
+/* ============================================================================
+   School Flow - Web Application Design System
+   File: style.css
+   Style Theme: Vivid Academic (Corporate Modern Minimalist)
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap');
+
+:root {
+  --primary: #0058be;
+  --primary-container: #2170e4;
+  --on-primary: #ffffff;
+  --bg-surface: #f9f9ff;
+  --bg-card: #ffffff;
+  --text-main: #191b23;
+  --text-muted: #424754;
+  --border-color: #e1e2ec;
+  --status-online: #10B981;
+  --status-syncing: #F59E0B;
+  --status-offline: #EF4444;
+}
+
+body {
+  font-family: 'Sarabun', 'Inter', sans-serif;
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, .font-headline {
+  font-family: 'Sarabun', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Glassmorphism & Smooth Transitions */
+.glass-header {
+  background: rgba(249, 249, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(225, 226, 236, 0.6);
+}
+
+.active-scale:active {
+  transform: scale(0.97);
+}
+
+/* Timeline Layout vertical line */
+.timeline-container {
+  position: relative;
+}
+
+.timeline-container::before {
+  content: '';
+  position: absolute;
+  left: 3.5rem;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: #ecedf7;
+  z-index: 0;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #c2c6d6;
+  border-radius: 10px;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Toast Notifications */
+#toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 9999;
+  display: flex;
+  flex-col;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  min-width: 280px;
+  padding: 0.875rem 1.25rem;
+  border-radius: 0.75rem;
+  color: #fff;
+  font-weight: 500;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.toast-success { background-color: #10B981; }
+.toast-error { background-color: #EF4444; }
+.toast-warning { background-color: #F59E0B; }
+.toast-info { background-color: #0058be; }
