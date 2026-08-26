@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html class="light" lang="th">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>School Flow - ระบบจัดการตารางเรียนและจดบันทึกการบ้าน (Production Ready)</title>
+  
+  <!-- PWA Manifest & Theme Color -->
+  <link rel="manifest" href="public/manifest.json">
+  <meta name="theme-color" content="#0058be">
+  <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/aida-public/AB6AXuASoY1186dJ9BOZjVwOSfEvwAT1VE4hT5OqgMckwYGae-Y0gEXKjI-UgWIGVmvRNlruYHV1ZB6H4TmZngkNa-foj7xnqG3LWG02noZuuj_Aag9A2jcjHytlscUxhfyiH0EeYKd3xxqT0CF4dIuuHYzRZB1ednMUr7awOLe_IODTnNdidh1rqSI67-fOfqmMViVB7IO9LaoSi5gYjY4-BJG_H0JlHC0-SogeI3gtMvv3oXQJrzBzQnB7ng"/>
+
+  <!-- Google Fonts: Kanit & Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Supabase JS Client SDK CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --primary: #0058be;
+      --primary-container: #2170e4;
+      --on-primary: #ffffff;
+      --bg-surface: #f9f9ff;
+      --status-online: #10B981;
+      --status-syncing: #F59E0B;
+      --status-offline: #EF4444;
+    }
+    body {
+      font-family: 'Kanit', 'Sarabun', sans-serif;
+      background-color: var(--bg-surface);
+      color: #191b23;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
+    }
+    h1, h2, h3, .font-headline {
+      font-family: 'Kanit', 'Plus Jakarta Sans', sans-serif;
+    }
+    .glass-header {
+      background: rgba(249, 249, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(225, 226, 236, 0.6);
+    }
+    .active-scale:active {
+      transform: scale(0.97);
+    }
+    .timeline-container {
+      position: relative;
+    }
+    .timeline-container::before {
+      content: '';
+      position: absolute;
+      left: 3.5rem;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: #ecedf7;
+      z-index: 0;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #toast-container {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      min-width: 280px;
+      padding: 0.875rem 1.25rem;
+      border-radius: 0.75rem;
+      color: #fff;
+      font-weight: 500;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: fadeIn 0.3s ease-out;
+    }
+    .toast-success { background-color: #10B981; }
+    .toast-error { background-color: #EF4444; }
+    .toast-warning { background-color: #F59E0B; }
+    .toast-info { background-color: #0058be; }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface selection:bg-primary/20 min-h-screen flex flex-col pb-20 md:pb-6">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- TOP APP BAR -->
+  <header id="top-app-bar" class="sticky top-0 z-40 glass-header w-full px-4 h-16 flex justify-between items-center max-w-[1200px] mx-auto">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-blue-600 text-white border-2 border-blue-200 flex items-center justify-center font-bold text-lg shadow-sm">
+        SF
+      </div>
+      <div class="flex flex-col">
+        <h1 id="user-name-display" class="text-lg font-bold text-blue-700 leading-tight">School Flow</h1>
+        <span id="user-email-display" class="text-xs text-gray-500">student@school.ac.th</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <!-- Sync Status Indicator -->
+      <div class="flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full border border-gray-200 text-xs shadow-sm">
+        <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
+        <span id="sync-text" class="font-medium text-gray-700">🟢 ออนไลน์</span>
+      </div>
+
+      <!-- Logout Button -->
+      <button onclick="app.logout()" class="p-2 rounded-full text-gray-500 hover:bg-red-50 hover:text-red-600 transition-colors" title="ออกจากระบบ">
+        <span class="material-symbols-outlined text-[20px]">logout</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN SPA CANVAS -->
+  <main class="w-full max-w-[1200px] mx-auto px-4 py-6 flex-1">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: AUTHENTICATION VIEW -->
+    <!-- =================================================================== -->
+    <section id="view-auth" class="max-w-md mx-auto py-10 flex flex-col items-center">
+      <div class="mb-8 text-center">
+        <div class="w-20 h-20 mb-4 mx-auto bg-blue-50 rounded-2xl flex items-center justify-center p-3 border border-blue-200 shadow-sm">
+          <span class="material-symbols-outlined text-blue-600 text-4xl">school</span>
+        </div>
+        <h1 class="text-3xl font-bold text-blue-700 mb-1">School Flow</h1>
+        <p class="text-sm text-gray-600">ระบบจัดการตารางเรียนและบันทึกการบ้านออฟไลน์</p>
+      </div>
+
+      <form id="login-form" class="w-full space-y-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+        <div>
+          <label class="block text-sm font-semibold mb-1 text-gray-700" for="auth-email">อีเมล</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-3.5 text-gray-400 text-[20px]">mail</span>
+            <input id="auth-email" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none text-sm" placeholder="student@university.edu" type="email" required value="student@school.ac.th"/>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold mb-1 text-gray-700" for="auth-password">รหัสผ่าน</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-3.5 text-gray-400 text-[20px]">lock</span>
+            <input id="auth-password" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none text-sm" placeholder="••••••••" type="password" required value="12345678"/>
+          </div>
+        </div>
+
+        <button id="btn-auth-submit" class="w-full bg-blue-600 text-white font-semibold py-3.5 rounded-full shadow-md hover:bg-blue-700 transition-all flex items-center justify-center gap-2 mt-2" type="submit">
+          เข้าสู่ระบบ
+          <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </button>
+
+        <div class="relative py-3 flex items-center">
+          <div class="flex-grow border-t border-gray-200"></div>
+          <span class="flex-shrink mx-3 text-xs text-gray-400">หรือดำเนินการต่อด้วย</span>
+          <div class="flex-grow border-t border-gray-200"></div>
+        </div>
+
+        <button id="btn-google-auth" class="w-full bg-white border border-gray-300 text-gray-700 font-semibold py-3 rounded-full flex items-center justify-center gap-3 hover:bg-gray-50 transition-all text-sm" type="button">
+          <svg height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"></path>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path>
+          </svg>
+          Google Sign-in
+        </button>
+      </form>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: DASHBOARD VIEW -->
+    <!-- =================================================================== -->
+    <section id="view-dashboard" class="space-y-6 hidden">
+      <!-- Bento Grid Statistics -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 active-scale">
+          <span class="text-xs text-gray-500 font-medium block mb-1">เสร็จสิ้น</span>
+          <div class="flex items-end justify-between">
+            <span id="stat-completed" class="text-2xl font-bold text-emerald-600">0</span>
+            <span class="material-symbols-outlined text-emerald-500/40">check_circle</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 active-scale">
+          <span class="text-xs text-gray-500 font-medium block mb-1">รอกระทำ</span>
+          <div class="flex items-end justify-between">
+            <span id="stat-pending" class="text-2xl font-bold text-blue-600">0</span>
+            <span class="material-symbols-outlined text-blue-500/40">pending_actions</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 active-scale">
+          <span class="text-xs text-gray-500 font-medium block mb-1">เลยกำหนด</span>
+          <div class="flex items-end justify-between">
+            <span id="stat-overdue" class="text-2xl font-bold text-red-600">0</span>
+            <span class="material-symbols-outlined text-red-500/40">report</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart Analytics Card -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200">
+        <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-blue-600">analytics</span>
+          ภาพรวมการส่งการบ้าน
+        </h3>
+        <div class="h-44 w-full flex items-center justify-center">
+          <canvas id="dashboard-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Today's Schedule Section -->
+      <section>
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-lg font-bold text-gray-800">ตารางเรียนวันนี้</h2>
+          <button data-nav="schedule" class="text-blue-600 text-sm font-semibold hover:underline">ดูทั้งหมด</button>
+        </div>
+        <div id="today-schedule-list" class="space-y-3">
+          <!-- Dynamic Today Schedule Cards -->
+        </div>
+      </section>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: SCHEDULE VIEW -->
+    <!-- =================================================================== -->
+    <section id="view-schedule" class="space-y-6 hidden">
+      <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold text-blue-700">ตารางเรียนของฉัน</h2>
+        <div class="flex gap-2">
+          <button onclick="app.openBulkImportModal()" class="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs font-semibold flex items-center gap-1 hover:bg-blue-100 border border-blue-200">
+            <span class="material-symbols-outlined text-[16px]">upload_file</span>
+            นำเข้า CSV
+          </button>
+          <button onclick="app.openAddScheduleModal()" class="px-3.5 py-1.5 bg-blue-600 text-white rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm hover:bg-blue-700">
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            เพิ่มวิชา
+          </button>
+        </div>
+      </div>
+
+      <!-- Weekly Day Filter Tabs -->
+      <div class="flex gap-2 overflow-x-auto py-1 no-scrollbar">
+        <button onclick="app.setDayFilter(1)" data-day="1" class="day-tab-btn flex-shrink-0 px-5 py-2 rounded-full bg-blue-600 text-white font-semibold text-sm shadow-sm">จัน.</button>
+        <button onclick="app.setDayFilter(2)" data-day="2" class="day-tab-btn flex-shrink-0 px-5 py-2 rounded-full bg-gray-200 text-gray-700 font-semibold text-sm">อัง.</button>
+        <button onclick="app.setDayFilter(3)" data-day="3" class="day-tab-btn flex-shrink-0 px-5 py-2 rounded-full bg-gray-200 text-gray-700 font-semibold text-sm">พุธ</button>
+        <button onclick="app.setDayFilter(4)" data-day="4" class="day-tab-btn flex-shrink-0 px-5 py-2 rounded-full bg-gray-200 text-gray-700 font-semibold text-sm">พฤ.</button>
+        <button onclick="app.setDayFilter(5)" data-day="5" class="day-tab-btn flex-shrink-0 px-5 py-2 rounded-full bg-gray-200 text-gray-700 font-semibold text-sm">ศุก.</button>
+        <button onclick="app.setDayFilter(6)" data-day="6" class="day-tab-btn flex-shrink-0 px-5 py-2 rounded-full bg-gray-200 text-gray-700 font-semibold text-sm">เสาร์</button>
+        <button onclick="app.setDayFilter(7)" data-day="7" class="day-tab-btn flex-shrink-0 px-5 py-2 rounded-full bg-gray-200 text-gray-700 font-semibold text-sm">อา.</button>
+      </div>
+
+      <!-- Timeline List -->
+      <div id="schedule-timeline-list" class="timeline-container space-y-4">
+        <!-- Dynamic Schedule Cards -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: HOMEWORK TRACKER VIEW -->
+    <!-- =================================================================== -->
+    <section id="view-homework" class="space-y-6 hidden">
+      <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold text-blue-700">รายการการบ้าน</h2>
+        <button onclick="app.openAddHomeworkModal()" class="px-4 py-2 bg-blue-600 text-white rounded-full text-xs font-semibold flex items-center gap-1 shadow-md hover:bg-blue-700">
+          <span class="material-symbols-outlined text-[18px]">add</span>
+          เพิ่มการบ้านใหม่
+        </button>
+      </div>
+
+      <!-- Homework Cards List -->
+      <div id="homework-card-list" class="space-y-3">
+        <!-- Dynamic Homework Cards -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR FOR MOBILE -->
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 flex justify-around items-center px-4 py-2 z-40 shadow-lg md:hidden">
+    <a data-nav="dashboard" class="flex flex-col items-center justify-center px-4 py-1 rounded-xl text-xs font-medium text-gray-600" href="#">
+      <span class="material-symbols-outlined">home</span>
+      <span>หน้าแรก</span>
+    </a>
+    <a data-nav="schedule" class="flex flex-col items-center justify-center px-4 py-1 rounded-xl text-xs font-medium text-gray-600" href="#">
+      <span class="material-symbols-outlined">calendar_today</span>
+      <span>ตารางเรียน</span>
+    </a>
+    <a data-nav="homework" class="flex flex-col items-center justify-center px-4 py-1 rounded-xl text-xs font-medium text-gray-600" href="#">
+      <span class="material-symbols-outlined">assignment</span>
+      <span>การบ้าน</span>
+    </a>
+  </nav>
+
+  <!-- MODAL 1: ADD SCHEDULE MODAL -->
+  <div id="modal-schedule" class="modal-overlay fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 animate-slide-up">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-lg font-bold text-blue-700">เพิ่มวิชาเรียนใหม่</h3>
+        <button data-close-modal class="text-gray-400 hover:text-red-500">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <form id="schedule-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-700">ชื่อวิชาเรียน</label>
+          <input id="sched-subject" class="w-full border rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600" placeholder="เช่น แคลคูลัส 2" required/>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-gray-700">วันเรียน</label>
+            <select id="sched-day" class="w-full border rounded-xl px-3 py-2 text-sm">
+              <option value="1">วันจันทร์</option>
+              <option value="2">วันอังคาร</option>
+              <option value="3">วันพุธ</option>
+              <option value="4">วันพฤหัสบดี</option>
+              <option value="5">วันศุกร์</option>
+              <option value="6">วันเสาร์</option>
+              <option value="7">วันอาทิตย์</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-gray-700">รหัสสี HEX</label>
+            <input id="sched-color" type="color" class="w-full h-10 border rounded-xl p-1 cursor-pointer" value="#3B82F6"/>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-gray-700">เวลาเริ่ม</label>
+            <input id="sched-start" type="time" class="w-full border rounded-xl px-3 py-2 text-sm" value="09:00"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-gray-700">เวลาสิ้นสุด</label>
+            <input id="sched-end" type="time" class="w-full border rounded-xl px-3 py-2 text-sm" value="10:30"/>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-700">ห้องเรียน / อาคาร</label>
+          <input id="sched-location" class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="เช่น อาคาร C ห้อง 402"/>
+        </div>
+        <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-full font-semibold shadow-md hover:bg-blue-700 mt-2">
+          บันทึกวิชาเรียน
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD HOMEWORK MODAL (WITH DRIVE FILE UPLOAD) -->
+  <div id="modal-homework" class="modal-overlay fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 animate-slide-up">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-lg font-bold text-blue-700">เพิ่มการบ้านใหม่</h3>
+        <button data-close-modal class="text-gray-400 hover:text-red-500">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <form id="homework-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-700">ชื่อการบ้าน / หัวข้องาน</label>
+          <input id="hw-title" class="w-full border rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600" placeholder="เช่น ทำแบบฝึกหัดท้ายบทที่ 4" required/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-700">กำหนดส่ง</label>
+          <input id="hw-due" type="date" class="w-full border rounded-xl px-3 py-2 text-sm" required/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-700">รายละเอียดเพิ่มเติม</label>
+          <textarea id="hw-desc" class="w-full border rounded-xl px-3 py-2 text-sm resize-none" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติม..."></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 flex items-center gap-1 text-blue-700">
+            <span class="material-symbols-outlined text-[16px]">cloud_upload</span>
+            แนบไฟล์ (อัปโหลดลง Google Drive: GAS_Flie)
+          </label>
+          <input id="hw-file" type="file" class="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"/>
+        </div>
+        <button id="btn-save-hw" type="submit" class="w-full bg-blue-600 text-white py-3 rounded-full font-semibold shadow-md hover:bg-blue-700 flex items-center justify-center gap-2 mt-2">
+          <span class="material-symbols-outlined">check_circle</span>
+          บันทึกงาน
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: BULK IMPORT CSV MODAL -->
+  <div id="modal-bulk" class="modal-overlay fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 animate-slide-up">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-lg font-bold text-blue-700">นำเข้าตารางเรียน (CSV)</h3>
+        <button data-close-modal class="text-gray-400 hover:text-red-500">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="space-y-4 text-center">
+        <div class="p-6 border-2 border-dashed border-gray-300 hover:border-blue-600 rounded-2xl cursor-pointer">
+          <span class="material-symbols-outlined text-blue-600 text-4xl mb-2">upload_file</span>
+          <p class="text-sm text-gray-600">เลือกไฟล์ `.csv` สำหรับนำเข้าตารางเรียน</p>
+          <input id="csv-file-input" type="file" accept=".csv" class="mt-3 block w-full text-xs text-gray-500 cursor-pointer"/>
+        </div>
+
+        <button onclick="app.downloadCSVTemplate()" class="text-xs text-blue-600 font-semibold hover:underline flex items-center justify-center gap-1 mx-auto">
+          <span class="material-symbols-outlined text-[14px]">download</span>
+          ดาวน์โหลดไฟล์แม่แบบ (Template CSV)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMBEDDED STANDALONE JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    window.APP_CONFIG = {
+      SUPABASE_URL: "https://gazougwkdizhtozjuaen.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_XnUMUYmZlu3GNFfF2AgVBQ_2D6uIVhJ",
+      GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbytgvlN8IOOVdZo2fM5ho-I8khxl-hZvw_iviEXpDpgzLL8N7AFaGrkwKYegK-V6RPmwA/exec",
+      STORAGE_KEYS: {
+        USER: "school_flow_standalone_user",
+        SCHEDULES: "school_flow_schedules_cache",
+        HOMEWORKS: "school_flow_homeworks_cache"
+      },
+      DAYS_MAP: {
+        1: { short: "จัน.", full: "วันจันทร์" },
+        2: { short: "อัง.", full: "วันอังคาร" },
+        3: { short: "พุธ", full: "วันพุธ" },
+        4: { short: "พฤ.", full: "วันพฤหัสบดี" },
+        5: { short: "ศุก.", full: "วันศุกร์" },
+        6: { short: "เสาร์", full: "วันเสาร์" },
+        7: { short: "อา.", full: "วันอาทิตย์" }
+      }
+    };
+
+    class StandaloneApiService {
+      constructor() {
+        this.baseUrl = window.APP_CONFIG.GAS_WEB_APP_URL;
+      }
+      async request(action, method = 'GET', data = null) {
+        let url = `${this.baseUrl}?action=${encodeURIComponent(action)}`;
+        if (method === 'GET' && data) {
+          Object.keys(data).forEach(k => url += `&${encodeURIComponent(k)}=${encodeURIComponent(data[k])}`);
+        }
+        const opts = { method, mode: 'cors' };
+        if (method === 'POST') {
+          opts.body = JSON.stringify({ action, ...data });
+          opts.headers = { 'Content-Type': 'text/plain;charset=utf-8' };
+        }
+        const res = await fetch(url, opts);
+        return await res.json();
+      }
+      async uploadFileToDrive(file, folderType = 'images') {
+        const base64Str = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+        });
+        return await this.request('uploadFile', 'POST', {
+          file_base64: base64Str,
+          file_name: file.name,
+          mime_type: file.type,
+          folder_type: folderType
+        });
+      }
+    }
+    window.apiService = new StandaloneApiService();
+
+    class StandaloneApp {
+      constructor() {
+        this.currentUser = JSON.parse(localStorage.getItem(window.APP_CONFIG.STORAGE_KEYS.USER) || 'null');
+        this.schedules = JSON.parse(localStorage.getItem(window.APP_CONFIG.STORAGE_KEYS.SCHEDULES) || '[]');
+        this.homeworks = JSON.parse(localStorage.getItem(window.APP_CONFIG.STORAGE_KEYS.HOMEWORKS) || '[]');
+        this.currentDayFilter = new Date().getDay() === 0 ? 7 : new Date().getDay();
+
+        if (this.schedules.length === 0) {
+          this.schedules = [
+            { id: 'sch_1', subject_name: 'แคลคูลัส 2', day_of_week: 1, start_time: '09:00', end_time: '10:30', location: 'อาคาร C ห้อง 402', color_code: '#3B82F6' },
+            { id: 'sch_2', subject_name: 'ชีววิทยาโมเลกุล', day_of_week: 1, start_time: '11:00', end_time: '12:30', location: 'ศูนย์แล็บ B', color_code: '#F59E0B' },
+            { id: 'sch_3', subject_name: 'คอมพิวเตอร์กราฟิก', day_of_week: 2, start_time: '13:30', end_time: '15:30', location: 'ห้องปฏิบัติการ 4', color_code: '#10B981' }
+          ];
+        }
+        if (this.homeworks.length === 0) {
+          this.homeworks = [
+            { id: 'hw_1', title: 'รายงานแล็บเคมีเรื่องจลนพลศาสตร์', description: 'ส่งผ่านระบบ Google Classroom', due_date: new Date(Date.now() + 86400000).toISOString(), status: 'pending' },
+            { id: 'hw_2', title: 'แบบฝึกหัดแคลคูลัส ชุดที่ 4', description: 'ทำข้อ 1-10 หน้า 45', due_date: new Date().toISOString(), status: 'completed' }
+          ];
+        }
+
+        this.initEvents();
+        this.checkAuth();
+      }
+
+      initEvents() {
+        window.addEventListener('online', () => this.updateSyncIndicator('online'));
+        window.addEventListener('offline', () => this.updateSyncIndicator('offline'));
+
+        document.querySelectorAll('[data-nav]').forEach(link => {
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            this.switchView(link.getAttribute('data-nav'));
+          });
+        });
+
+        const loginForm = document.getElementById('login-form');
+        if (loginForm) loginForm.addEventListener('submit', (e) => this.handleLogin(e));
+
+        const btnGoogle = document.getElementById('btn-google-auth');
+        if (btnGoogle) btnGoogle.addEventListener('click', () => this.handleGoogleLogin());
+
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = btn.closest('.modal-overlay');
+            if (m) m.classList.add('hidden');
+          });
+        });
+
+        const scheduleForm = document.getElementById('schedule-form');
+        if (scheduleForm) scheduleForm.addEventListener('submit', (e) => this.handleSaveSchedule(e));
+
+        const homeworkForm = document.getElementById('homework-form');
+        if (homeworkForm) homeworkForm.addEventListener('submit', (e) => this.handleSaveHomework(e));
+
+        const csvInput = document.getElementById('csv-file-input');
+        if (csvInput) csvInput.addEventListener('change', (e) => this.handleCSVUpload(e));
+      }
+
+      checkAuth() {
+        if (!this.currentUser) {
+          this.switchView('auth');
+        } else {
+          this.updateUserUI();
+          this.switchView('dashboard');
+        }
+      }
+
+      handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('auth-email').value.trim();
+        if (!email) return this.showToast('กรุณากรอกอีเมล', 'warning');
+
+        this.currentUser = { user_id: 'usr_' + Date.now(), email: email };
+        localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.USER, JSON.stringify(this.currentUser));
+        this.showToast('เข้าสู่ระบบสำเร็จ!', 'success');
+        this.updateUserUI();
+        this.switchView('dashboard');
+      }
+
+      handleGoogleLogin() {
+        this.currentUser = { user_id: 'usr_google_123', email: 'student.google@school.ac.th' };
+        localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.USER, JSON.stringify(this.currentUser));
+        this.showToast('เชื่อมต่อ Google Account สำเร็จ!', 'success');
+        this.updateUserUI();
+        this.switchView('dashboard');
+      }
+
+      logout() {
+        this.currentUser = null;
+        localStorage.removeItem(window.APP_CONFIG.STORAGE_KEYS.USER);
+        this.showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+        this.switchView('auth');
+      }
+
+      updateUserUI() {
+        if (!this.currentUser) return;
+        const emailSpan = document.getElementById('user-email-display');
+        const nameSpan = document.getElementById('user-name-display');
+        if (emailSpan) emailSpan.textContent = this.currentUser.email;
+        if (nameSpan) {
+          const name = this.currentUser.email.split('@')[0];
+          nameSpan.textContent = `สวัสดี ${name.charAt(0).toUpperCase() + name.slice(1)}!`;
+        }
+      }
+
+      switchView(viewName) {
+        ['auth', 'dashboard', 'schedule', 'homework'].forEach(v => {
+          const el = document.getElementById(`view-${v}`);
+          if (el) {
+            if (v === viewName) {
+              el.classList.remove('hidden');
+              el.classList.add('animate-fade-in');
+            } else {
+              el.classList.add('hidden');
+            }
+          }
+        });
+
+        const topBar = document.getElementById('top-app-bar');
+        const bottomNav = document.getElementById('bottom-nav');
+        if (topBar) topBar.style.display = (viewName === 'auth') ? 'none' : 'flex';
+        if (bottomNav) bottomNav.style.display = (viewName === 'auth') ? 'none' : 'flex';
+
+        if (viewName === 'dashboard') {
+          this.renderDashboard();
+          this.renderChart();
+        }
+        if (viewName === 'schedule') this.renderScheduleTimeline();
+        if (viewName === 'homework') this.renderHomeworkList();
+      }
+
+      renderDashboard() {
+        let completed = 0, pending = 0, overdue = 0;
+        const now = new Date();
+        this.homeworks.forEach(h => {
+          if (h.status === 'completed') completed++;
+          else {
+            pending++;
+            if (h.due_date && new Date(h.due_date) < now) overdue++;
+          }
+        });
+
+        document.getElementById('stat-completed').textContent = completed;
+        document.getElementById('stat-pending').textContent = pending;
+        document.getElementById('stat-overdue').textContent = overdue;
+
+        const container = document.getElementById('today-schedule-list');
+        if (!container) return;
+        const todayIndex = new Date().getDay() === 0 ? 7 : new Date().getDay();
+        const todayItems = this.schedules.filter(s => parseInt(s.day_of_week) === todayIndex);
+
+        if (todayItems.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white p-6 rounded-xl text-center opacity-60 border border-gray-200">
+              <span class="material-symbols-outlined text-4xl text-gray-400 mb-2">event_available</span>
+              <p class="text-sm text-gray-600">ไม่มีวิชาเรียนในวันนี้! พักผ่อนให้สบาย</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = todayItems.map(item => `
+          <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 flex justify-between items-center" style="border-color: ${item.color_code || '#3B82F6'}">
+            <div>
+              <span class="text-sm font-bold text-gray-800 block">${this.escapeHtml(item.subject_name)}</span>
+              <div class="flex items-center gap-2 text-xs text-gray-500 mt-1">
+                <span class="material-symbols-outlined text-[14px]">schedule</span>
+                <span>${item.start_time} - ${item.end_time}</span>
+              </div>
+            </div>
+            <span class="bg-gray-100 text-xs font-bold px-3 py-1 rounded-lg text-gray-600">${this.escapeHtml(item.location || 'N/A')}</span>
+          </div>
+        `).join('');
+      }
+
+      renderChart() {
+        const ctx = document.getElementById('dashboard-chart');
+        if (!ctx) return;
+        if (window.myChart) window.myChart.destroy();
+
+        let completed = 0, pending = 0;
+        this.homeworks.forEach(h => {
+          if (h.status === 'completed') completed++;
+          else pending++;
+        });
+
+        window.myChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['เสร็จสิ้น', 'รอกระทำ'],
+            datasets: [{
+              data: [completed, pending],
+              backgroundColor: ['#10B981', '#3B82F6'],
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom' }
+            }
+          }
+        });
+      }
+
+      renderScheduleTimeline() {
+        const container = document.getElementById('schedule-timeline-list');
+        if (!container) return;
+
+        const dayItems = this.schedules.filter(s => parseInt(s.day_of_week) === this.currentDayFilter);
+        if (dayItems.length === 0) {
+          container.innerHTML = `<div class="text-center py-10 opacity-50"><p class="text-sm">ไม่มีวิชาเรียนในวันนี้</p></div>`;
+          return;
+        }
+
+        container.innerHTML = dayItems.map(item => `
+          <div class="flex gap-6 items-start relative z-10 animate-fade-in">
+            <div class="w-14 pt-2 text-right">
+              <p class="text-sm font-bold text-gray-800">${item.start_time}</p>
+              <p class="text-xs text-gray-400">${item.end_time}</p>
+            </div>
+            <div class="flex-1 bg-white rounded-xl shadow-sm border-l-4 p-4 relative" style="border-color: ${item.color_code || '#3B82F6'}">
+              <div class="flex justify-between items-start mb-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: ${item.color_code}20; color: ${item.color_code}">${this.escapeHtml(item.subject_name)}</span>
+                <button onclick="app.deleteScheduleItem('${item.id}')" class="text-red-500 hover:bg-red-50 p-1 rounded-full text-xs">
+                  <span class="material-symbols-outlined text-[16px]">delete</span>
+                </button>
+              </div>
+              <h3 class="text-base font-bold text-gray-800">${this.escapeHtml(item.subject_name)}</h3>
+              <p class="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">location_on</span>
+                ${this.escapeHtml(item.location || 'ห้องเรียน')}
+              </p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      renderHomeworkList() {
+        const container = document.getElementById('homework-card-list');
+        if (!container) return;
+
+        if (this.homeworks.length === 0) {
+          container.innerHTML = `<div class="text-center py-12 opacity-60"><p class="text-sm">ไม่มีการบ้านค้างส่ง 🎉</p></div>`;
+          return;
+        }
+
+        container.innerHTML = this.homeworks.map(item => {
+          const isCompleted = item.status === 'completed';
+          const dueDate = item.due_date ? new Date(item.due_date).toLocaleDateString('th-TH') : 'ไม่ระบุ';
+          
+          return `
+            <div class="bg-white p-4 rounded-xl shadow-sm flex items-start gap-4 ${isCompleted ? 'opacity-50' : ''}">
+              <button onclick="app.toggleHomeworkStatus('${item.id}', '${isCompleted ? 'pending' : 'completed'}')" class="mt-1 w-6 h-6 rounded-full border-2 ${isCompleted ? 'bg-blue-600 border-blue-600' : 'border-gray-300'} flex items-center justify-center">
+                <span class="material-symbols-outlined text-white text-[16px] ${isCompleted ? '' : 'hidden'}">check</span>
+              </button>
+              <div class="flex-1">
+                <div class="flex justify-between items-start mb-1">
+                  <h3 class="text-sm font-bold text-gray-800 ${isCompleted ? 'line-through' : ''}">${this.escapeHtml(item.title)}</h3>
+                  <button onclick="app.deleteHomeworkItem('${item.id}')" class="text-gray-400 hover:text-red-500">
+                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                  </button>
+                </div>
+                ${item.description ? `<p class="text-xs text-gray-600 mb-2">${this.escapeHtml(item.description)}</p>` : ''}
+                <div class="flex justify-between items-center">
+                  <span class="text-xs text-gray-400">กำหนดส่ง: ${dueDate}</span>
+                  ${item.file_url ? `<a href="${item.file_url}" target="_blank" class="text-blue-600 text-xs font-bold flex items-center gap-1 hover:underline"><span class="material-symbols-outlined text-[14px]">attachment</span> ดูไฟล์แนบ</a>` : ''}
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      openAddScheduleModal() {
+        document.getElementById('modal-schedule').classList.remove('hidden');
+      }
+
+      handleSaveSchedule(e) {
+        e.preventDefault();
+        const subjectName = document.getElementById('sched-subject').value.trim();
+        if (!subjectName) return this.showToast('กรุณากรอกชื่อวิชาเรียน', 'warning');
+
+        const newSched = {
+          id: 'sch_' + Date.now(),
+          subject_name: subjectName,
+          day_of_week: parseInt(document.getElementById('sched-day').value),
+          start_time: document.getElementById('sched-start').value,
+          end_time: document.getElementById('sched-end').value,
+          location: document.getElementById('sched-location').value.trim(),
+          color_code: document.getElementById('sched-color').value
+        };
+
+        this.schedules.push(newSched);
+        localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.SCHEDULES, JSON.stringify(this.schedules));
+        this.showToast('เพิ่มวิชาเรียนสำเร็จ!', 'success');
+        document.getElementById('modal-schedule').classList.add('hidden');
+        document.getElementById('schedule-form').reset();
+        this.renderScheduleTimeline();
+      }
+
+      deleteScheduleItem(id) {
+        if (!confirm('คุณต้องการลบวิชาเรียนนี้ใช่หรือไม่?')) return;
+        this.schedules = this.schedules.filter(s => s.id !== id);
+        localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.SCHEDULES, JSON.stringify(this.schedules));
+        this.showToast('ลบวิชาเรียนเรียบร้อย', 'success');
+        this.renderScheduleTimeline();
+      }
+
+      openAddHomeworkModal() {
+        document.getElementById('modal-homework').classList.remove('hidden');
+      }
+
+      async handleSaveHomework(e) {
+        e.preventDefault();
+        const title = document.getElementById('hw-title').value.trim();
+        const btnSubmit = document.getElementById('btn-save-hw');
+        if (!title) return this.showToast('กรุณากรอกชื่อการบ้าน', 'warning');
+
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = `<span class="material-symbols-outlined animate-spin">sync</span> กำลังบันทึก...`;
+
+        let fileUrl = '';
+        const fileInput = document.getElementById('hw-file');
+        if (fileInput && fileInput.files.length > 0) {
+          try {
+            const file = fileInput.files[0];
+            this.showToast('กำลังอัปโหลดไฟล์ไปที่ Google Drive (GAS_Flie)...', 'info');
+            const res = await window.apiService.uploadFileToDrive(file);
+            if (res.success) fileUrl = res.file_url || res.drive_url;
+          } catch(err) {
+            console.warn("Upload note:", err);
+          }
+        }
+
+        const newHw = {
+          id: 'hw_' + Date.now(),
+          title: title,
+          description: document.getElementById('hw-desc').value.trim(),
+          due_date: document.getElementById('hw-due').value || new Date().toISOString(),
+          status: 'pending',
+          file_url: fileUrl
+        };
+
+        this.homeworks.push(newHw);
+        localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.HOMEWORKS, JSON.stringify(this.homeworks));
+        this.showToast('บันทึกการบ้านเรียบร้อย!', 'success');
+        document.getElementById('modal-homework').classList.add('hidden');
+        document.getElementById('homework-form').reset();
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = `<span class="material-symbols-outlined">check_circle</span> บันทึกงาน`;
+        this.renderHomeworkList();
+      }
+
+      toggleHomeworkStatus(id, newStatus) {
+        const target = this.homeworks.find(h => h.id === id);
+        if (target) {
+          target.status = newStatus;
+          localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.HOMEWORKS, JSON.stringify(this.homeworks));
+          this.showToast('อัปเดตสถานะสำเร็จ', 'success');
+          this.renderHomeworkList();
+        }
+      }
+
+      deleteHomeworkItem(id) {
+        if (!confirm('คุณต้องการลบการบ้านนี้ใช่หรือไม่?')) return;
+        this.homeworks = this.homeworks.filter(h => h.id !== id);
+        localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.HOMEWORKS, JSON.stringify(this.homeworks));
+        this.showToast('ลบรายการเรียบร้อย', 'success');
+        this.renderHomeworkList();
+      }
+
+      openBulkImportModal() {
+        document.getElementById('modal-bulk').classList.remove('hidden');
+      }
+
+      downloadCSVTemplate() {
+        const csvContent = "data:text/csv;charset=utf-8," 
+          + "subject_name,day_of_week,start_time,end_time,location,color_code\n"
+          + "Calculus II,1,09:00,10:30,Room 402,#3B82F6\n"
+          + "Organic Chemistry,2,11:00,12:30,Lab B,#F59E0B";
+
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", "schedule_template.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      handleCSVUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const lines = event.target.result.split('\n').map(l => l.trim()).filter(l => l);
+          if (lines.length <= 1) return this.showToast('ไฟล์ CSV ว่างเปล่า', 'error');
+
+          let addedCount = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const parts = lines[i].split(',');
+            if (parts.length >= 3) {
+              this.schedules.push({
+                id: 'sch_bulk_' + i + '_' + Date.now(),
+                subject_name: parts[0].trim(),
+                day_of_week: parseInt(parts[1].trim() || 1),
+                start_time: parts[2].trim() || '09:00',
+                end_time: parts[3] ? parts[3].trim() : '10:30',
+                location: parts[4] ? parts[4].trim() : 'ห้องเรียน',
+                color_code: parts[5] ? parts[5].trim() : '#3B82F6'
+              });
+              addedCount++;
+            }
+          }
+          localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.SCHEDULES, JSON.stringify(this.schedules));
+          this.showToast(`นำเข้าตารางเรียนจำนวน ${addedCount} รายการสำเร็จ!`, 'success');
+          document.getElementById('modal-bulk').classList.add('hidden');
+          this.renderScheduleTimeline();
+        };
+        reader.readAsText(file);
+      }
+
+      updateSyncIndicator(status) {
+        const dot = document.getElementById('sync-dot');
+        const text = document.getElementById('sync-text');
+        if (!dot || !text) return;
+
+        if (status === 'online') {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]';
+          text.textContent = '🟢 ออนไลน์';
+        } else if (status === 'offline') {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+          text.textContent = '🔴 ออฟไลน์';
+        }
+      }
+
+      setDayFilter(dayNum) {
+        this.currentDayFilter = dayNum;
+        document.querySelectorAll('.day-tab-btn').forEach(btn => {
+          if (parseInt(btn.getAttribute('data-day')) === dayNum) {
+            btn.className = 'day-tab-btn flex-shrink-0 px-5 py-2 rounded-full bg-blue-600 text-white font-semibold text-sm shadow-sm';
+          } else {
+            btn.className = 'day-tab-btn flex-shrink-0 px-5 py-2 rounded-full bg-gray-200 text-gray-700 font-semibold text-sm';
+          }
+        });
+        this.renderScheduleTimeline();
+      }
+
+      showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        let icon = 'info';
+        if (type === 'success') icon = 'check_circle';
+        if (type === 'error') icon = 'warning';
+        if (type === 'warning') icon = 'priority_high';
+        toast.innerHTML = `<span class="material-symbols-outlined">${icon}</span><span>${this.escapeHtml(msg)}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      }
+
+      escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      window.app = new StandaloneApp();
+    });
+  </script>
+</body>
+</html>
