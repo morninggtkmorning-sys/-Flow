@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>School Flow - ระบบจัดการตารางเรียนและจดบันทึกการบ้าน (Production Ready)</title>
+  <title>School Flow - ระบบจัดการตารางเรียน บันทึกการบ้าน และการจัดการสมาชิก (Production Ready)</title>
   
   <!-- PWA Manifest & Theme Color -->
   <link rel="manifest" href="public/manifest.json">
@@ -126,12 +126,23 @@
         SF
       </div>
       <div class="flex flex-col">
-        <h1 id="user-name-display" class="text-lg font-bold text-blue-700 leading-tight">School Flow</h1>
+        <div class="flex items-center gap-2">
+          <h1 id="user-name-display" class="text-lg font-bold text-blue-700 leading-tight">School Flow</h1>
+          <span id="admin-badge" class="hidden px-2 py-0.5 bg-amber-500 text-white text-[10px] font-extrabold rounded-full flex items-center gap-1 shadow-sm">
+            <span class="material-symbols-outlined text-[12px]">shield_person</span> ADMIN
+          </span>
+        </div>
         <span id="user-email-display" class="text-xs text-gray-500">student@school.ac.th</span>
       </div>
     </div>
 
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2">
+      <!-- Admin Nav Button (Only visible for Admins) -->
+      <button id="btn-nav-admin" data-nav="admin" class="hidden px-3 py-1.5 bg-amber-500 text-white hover:bg-amber-600 rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm transition-all">
+        <span class="material-symbols-outlined text-[16px]">manage_accounts</span>
+        จัดการสมาชิก
+      </button>
+
       <!-- Sync Status Indicator -->
       <div class="flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full border border-gray-200 text-xs shadow-sm">
         <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
@@ -151,21 +162,36 @@
     <!-- =================================================================== -->
     <!-- VIEW 1: AUTHENTICATION VIEW -->
     <!-- =================================================================== -->
-    <section id="view-auth" class="max-w-md mx-auto py-10 flex flex-col items-center">
-      <div class="mb-8 text-center">
-        <div class="w-20 h-20 mb-4 mx-auto bg-blue-50 rounded-2xl flex items-center justify-center p-3 border border-blue-200 shadow-sm">
+    <section id="view-auth" class="max-w-md mx-auto py-8 flex flex-col items-center">
+      <div class="mb-6 text-center">
+        <div class="w-20 h-20 mb-3 mx-auto bg-blue-50 rounded-2xl flex items-center justify-center p-3 border border-blue-200 shadow-sm">
           <span class="material-symbols-outlined text-blue-600 text-4xl">school</span>
         </div>
         <h1 class="text-3xl font-bold text-blue-700 mb-1">School Flow</h1>
-        <p class="text-sm text-gray-600">ระบบจัดการตารางเรียนและบันทึกการบ้านออฟไลน์</p>
+        <p class="text-sm text-gray-600">ระบบจัดการตารางเรียน บันทึกการบ้าน และระบบสมาชิก</p>
+      </div>
+
+      <!-- Quick Role Preset Selector for Demo -->
+      <div class="w-full mb-4 p-3 bg-blue-50 border border-blue-200 rounded-2xl flex items-center justify-between text-xs">
+        <span class="font-semibold text-blue-800 flex items-center gap-1">
+          <span class="material-symbols-outlined text-[16px]">touch_app</span> เลือกบัญชีทดสอบ:
+        </span>
+        <div class="flex gap-2">
+          <button type="button" onclick="app.fillAccount('admin@school.ac.th')" class="px-2.5 py-1 bg-amber-500 text-white rounded-lg font-bold hover:bg-amber-600 transition-all shadow-sm">
+            👑 Admin (ผู้ดูแล)
+          </button>
+          <button type="button" onclick="app.fillAccount('student@school.ac.th')" class="px-2.5 py-1 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 transition-all shadow-sm">
+            🎓 Student (สมาชิก)
+          </button>
+        </div>
       </div>
 
       <form id="login-form" class="w-full space-y-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
         <div>
-          <label class="block text-sm font-semibold mb-1 text-gray-700" for="auth-email">อีเมล</label>
+          <label class="block text-sm font-semibold mb-1 text-gray-700" for="auth-email">อีเมลเข้าใช้งาน</label>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-3.5 text-gray-400 text-[20px]">mail</span>
-            <input id="auth-email" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none text-sm" placeholder="student@university.edu" type="email" required value="student@school.ac.th"/>
+            <input id="auth-email" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none text-sm" placeholder="student@school.ac.th" type="email" required value="admin@school.ac.th"/>
           </div>
         </div>
 
@@ -182,9 +208,9 @@
           <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
         </button>
 
-        <div class="relative py-3 flex items-center">
+        <div class="relative py-2 flex items-center">
           <div class="flex-grow border-t border-gray-200"></div>
-          <span class="flex-shrink mx-3 text-xs text-gray-400">หรือดำเนินการต่อด้วย</span>
+          <span class="flex-shrink mx-3 text-xs text-gray-400">หรือ</span>
           <div class="flex-grow border-t border-gray-200"></div>
         </div>
 
@@ -195,7 +221,7 @@
             <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"></path>
             <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path>
           </svg>
-          Google Sign-in
+          เข้าสู่ระบบด้วย Google
         </button>
       </form>
     </section>
@@ -307,6 +333,101 @@
       </div>
     </section>
 
+    <!-- =================================================================== -->
+    <!-- VIEW 5: ADMIN MEMBER MANAGEMENT PANEL (สำหรับผู้ดูแลระบบ) -->
+    <!-- =================================================================== -->
+    <section id="view-admin" class="space-y-6 hidden">
+      <!-- Admin Header & Actions -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gradient-to-r from-amber-500 to-amber-600 p-6 rounded-2xl text-white shadow-md">
+        <div>
+          <h2 class="text-2xl font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined text-3xl">manage_accounts</span>
+            ระบบจัดการสมาชิก (Admin Panel)
+          </h2>
+          <p class="text-xs text-amber-100 mt-1">ตรวจสอบ รายชื่อสมาชิก บทบาทสิทธิ์การใช้งาน และจัดการบัญชีผู้ใช้ในระบบทั้งหมด</p>
+        </div>
+        <button onclick="app.openAddMemberModal()" class="px-4 py-2.5 bg-white text-amber-700 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-md hover:bg-amber-50 transition-all">
+          <span class="material-symbols-outlined text-[18px]">person_add</span>
+          เพิ่มสมาชิกใหม่
+        </button>
+      </div>
+
+      <!-- Admin Stat Summary Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200">
+          <span class="text-xs text-gray-500 font-medium block">สมาชิกทั้งหมด</span>
+          <div class="flex items-end justify-between mt-1">
+            <span id="admin-stat-total-users" class="text-2xl font-bold text-amber-600">0</span>
+            <span class="material-symbols-outlined text-amber-500/40">group</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200">
+          <span class="text-xs text-gray-500 font-medium block">ผู้ดูแลระบบ (Admin)</span>
+          <div class="flex items-end justify-between mt-1">
+            <span id="admin-stat-admin-count" class="text-2xl font-bold text-blue-600">0</span>
+            <span class="material-symbols-outlined text-blue-500/40">shield_person</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200">
+          <span class="text-xs text-gray-500 font-medium block">ตารางเรียนทั้งหมด</span>
+          <div class="flex items-end justify-between mt-1">
+            <span id="admin-stat-schedules" class="text-2xl font-bold text-emerald-600">0</span>
+            <span class="material-symbols-outlined text-emerald-500/40">calendar_today</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200">
+          <span class="text-xs text-gray-500 font-medium block">การบ้านในระบบ</span>
+          <div class="flex items-end justify-between mt-1">
+            <span id="admin-stat-homeworks" class="text-2xl font-bold text-purple-600">0</span>
+            <span class="material-symbols-outlined text-purple-500/40">assignment</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Member Filter & Search Bar -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex flex-col sm:flex-row gap-3 justify-between items-center">
+        <div class="relative w-full sm:w-72">
+          <span class="material-symbols-outlined absolute left-3 top-2.5 text-gray-400 text-[20px]">search</span>
+          <input id="admin-search-input" onkeyup="app.filterMembers()" class="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="ค้นหาด้วยชื่อ หรืออีเมล..."/>
+        </div>
+        <div class="flex gap-2 w-full sm:w-auto">
+          <select id="admin-role-filter" onchange="app.filterMembers()" class="px-3 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700">
+            <option value="all">บทบาททั้งหมด</option>
+            <option value="admin">👑 ผู้ดูแลระบบ (Admin)</option>
+            <option value="student">🎓 นักเรียน/นักศึกษา (Student)</option>
+          </select>
+          <select id="admin-status-filter" onchange="app.filterMembers()" class="px-3 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700">
+            <option value="all">สถานะทั้งหมด</option>
+            <option value="active">🟢 ใช้งานปกติ (Active)</option>
+            <option value="suspended">🔴 ระงับการใช้งาน (Suspended)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Members Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-gray-50 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider">
+                <th class="p-4">สมาชิก</th>
+                <th class="p-4">บทบาท (Role)</th>
+                <th class="p-4">วันที่สมัคร</th>
+                <th class="p-4">สถานะบัญชี</th>
+                <th class="p-4 text-center">จัดการ (Actions)</th>
+              </tr>
+            </thead>
+            <tbody id="admin-members-table-body" class="divide-y divide-gray-100 text-gray-700">
+              <!-- Dynamic Admin Members Rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- BOTTOM NAVIGATION BAR FOR MOBILE -->
@@ -322,6 +443,10 @@
     <a data-nav="homework" class="flex flex-col items-center justify-center px-4 py-1 rounded-xl text-xs font-medium text-gray-600" href="#">
       <span class="material-symbols-outlined">assignment</span>
       <span>การบ้าน</span>
+    </a>
+    <a id="bottom-nav-admin" data-nav="admin" class="hidden flex-col items-center justify-center px-4 py-1 rounded-xl text-xs font-medium text-amber-600" href="#">
+      <span class="material-symbols-outlined">manage_accounts</span>
+      <span>สมาชิก</span>
     </a>
   </nav>
 
@@ -439,6 +564,42 @@
     </div>
   </div>
 
+  <!-- MODAL 4: ADMIN ADD MEMBER MODAL -->
+  <div id="modal-add-member" class="modal-overlay fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 animate-slide-up">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-lg font-bold text-amber-600 flex items-center gap-2">
+          <span class="material-symbols-outlined">person_add</span>
+          เพิ่มสมาชิกใหม่เข้าระบบ
+        </h3>
+        <button data-close-modal class="text-gray-400 hover:text-red-500">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <form id="add-member-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-700">ชื่อ-นามสกุล สมาชิก</label>
+          <input id="new-mem-name" class="w-full border rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500" placeholder="เช่น สมชาย ใจดี" required/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-700">อีเมลเข้าใช้งาน</label>
+          <input id="new-mem-email" type="email" class="w-full border rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500" placeholder="somchai@school.ac.th" required/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-700">กำหนดบทบาท (Role)</label>
+          <select id="new-mem-role" class="w-full border rounded-xl px-3 py-2 text-sm">
+            <option value="student">🎓 นักเรียน/นักศึกษา (Student)</option>
+            <option value="admin">👑 ผู้ดูแลระบบ (Admin)</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full bg-amber-500 text-white py-3 rounded-full font-semibold shadow-md hover:bg-amber-600 flex items-center justify-center gap-2 mt-2">
+          <span class="material-symbols-outlined">check_circle</span>
+          ยืนยันการเพิ่มสมาชิก
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- EMBEDDED STANDALONE JAVASCRIPT APPLICATION LOGIC -->
   <script>
     window.APP_CONFIG = {
@@ -447,6 +608,7 @@
       GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbytgvlN8IOOVdZo2fM5ho-I8khxl-hZvw_iviEXpDpgzLL8N7AFaGrkwKYegK-V6RPmwA/exec",
       STORAGE_KEYS: {
         USER: "school_flow_standalone_user",
+        MEMBERS: "school_flow_members_cache",
         SCHEDULES: "school_flow_schedules_cache",
         HOMEWORKS: "school_flow_homeworks_cache"
       },
@@ -498,9 +660,21 @@
     class StandaloneApp {
       constructor() {
         this.currentUser = JSON.parse(localStorage.getItem(window.APP_CONFIG.STORAGE_KEYS.USER) || 'null');
+        this.members = JSON.parse(localStorage.getItem(window.APP_CONFIG.STORAGE_KEYS.MEMBERS) || '[]');
         this.schedules = JSON.parse(localStorage.getItem(window.APP_CONFIG.STORAGE_KEYS.SCHEDULES) || '[]');
         this.homeworks = JSON.parse(localStorage.getItem(window.APP_CONFIG.STORAGE_KEYS.HOMEWORKS) || '[]');
         this.currentDayFilter = new Date().getDay() === 0 ? 7 : new Date().getDay();
+
+        // Seed initial mock members if empty
+        if (this.members.length === 0) {
+          this.members = [
+            { id: 'usr_admin_1', name: 'ผู้ดูแลระบบสูงสุด', email: 'admin@school.ac.th', role: 'admin', status: 'active', created_at: '2026-08-01' },
+            { id: 'usr_student_1', name: 'สมชาย ใจดี', email: 'student@school.ac.th', role: 'student', status: 'active', created_at: '2026-08-10' },
+            { id: 'usr_student_2', name: 'สมหญิง รักเรียน', email: 'somying@school.ac.th', role: 'student', status: 'active', created_at: '2026-08-15' },
+            { id: 'usr_student_3', name: 'อนันต์ สุขใจ', email: 'anan@school.ac.th', role: 'student', status: 'suspended', created_at: '2026-08-20' }
+          ];
+          localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.MEMBERS, JSON.stringify(this.members));
+        }
 
         if (this.schedules.length === 0) {
           this.schedules = [
@@ -550,8 +724,17 @@
         const homeworkForm = document.getElementById('homework-form');
         if (homeworkForm) homeworkForm.addEventListener('submit', (e) => this.handleSaveHomework(e));
 
+        const addMemberForm = document.getElementById('add-member-form');
+        if (addMemberForm) addMemberForm.addEventListener('submit', (e) => this.handleSaveMember(e));
+
         const csvInput = document.getElementById('csv-file-input');
         if (csvInput) csvInput.addEventListener('change', (e) => this.handleCSVUpload(e));
+      }
+
+      fillAccount(email) {
+        document.getElementById('auth-email').value = email;
+        document.getElementById('auth-password').value = '12345678';
+        this.showToast(`เลือกบัญชี ${email} เรียบร้อย`, 'info');
       }
 
       checkAuth() {
@@ -568,15 +751,39 @@
         const email = document.getElementById('auth-email').value.trim();
         if (!email) return this.showToast('กรุณากรอกอีเมล', 'warning');
 
-        this.currentUser = { user_id: 'usr_' + Date.now(), email: email };
+        const existingMember = this.members.find(m => m.email.toLowerCase() === email.toLowerCase());
+        const role = existingMember ? existingMember.role : (email.includes('admin') ? 'admin' : 'student');
+
+        if (existingMember && existingMember.status === 'suspended') {
+          return this.showToast('บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ', 'error');
+        }
+
+        this.currentUser = { 
+          user_id: existingMember ? existingMember.id : 'usr_' + Date.now(), 
+          email: email,
+          role: role
+        };
+
+        if (!existingMember) {
+          this.members.push({
+            id: this.currentUser.user_id,
+            name: email.split('@')[0],
+            email: email,
+            role: role,
+            status: 'active',
+            created_at: new Date().toISOString().split('T')[0]
+          });
+          localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.MEMBERS, JSON.stringify(this.members));
+        }
+
         localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.USER, JSON.stringify(this.currentUser));
-        this.showToast('เข้าสู่ระบบสำเร็จ!', 'success');
+        this.showToast(`เข้าสู่ระบบสำเร็จ! (สิทธิ์: ${role.toUpperCase()})`, 'success');
         this.updateUserUI();
         this.switchView('dashboard');
       }
 
       handleGoogleLogin() {
-        this.currentUser = { user_id: 'usr_google_123', email: 'student.google@school.ac.th' };
+        this.currentUser = { user_id: 'usr_google_123', email: 'student.google@school.ac.th', role: 'student' };
         localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.USER, JSON.stringify(this.currentUser));
         this.showToast('เชื่อมต่อ Google Account สำเร็จ!', 'success');
         this.updateUserUI();
@@ -594,15 +801,29 @@
         if (!this.currentUser) return;
         const emailSpan = document.getElementById('user-email-display');
         const nameSpan = document.getElementById('user-name-display');
+        const adminBadge = document.getElementById('admin-badge');
+        const btnNavAdmin = document.getElementById('btn-nav-admin');
+        const bottomNavAdmin = document.getElementById('bottom-nav-admin');
+
         if (emailSpan) emailSpan.textContent = this.currentUser.email;
         if (nameSpan) {
           const name = this.currentUser.email.split('@')[0];
           nameSpan.textContent = `สวัสดี ${name.charAt(0).toUpperCase() + name.slice(1)}!`;
         }
+
+        const isAdmin = this.currentUser.role === 'admin';
+        if (adminBadge) adminBadge.style.display = isAdmin ? 'inline-flex' : 'none';
+        if (btnNavAdmin) btnNavAdmin.style.display = isAdmin ? 'inline-flex' : 'none';
+        if (bottomNavAdmin) bottomNavAdmin.style.display = isAdmin ? 'flex' : 'none';
       }
 
       switchView(viewName) {
-        ['auth', 'dashboard', 'schedule', 'homework'].forEach(v => {
+        if (viewName === 'admin' && (!this.currentUser || this.currentUser.role !== 'admin')) {
+          this.showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถเข้าถึงได้', 'error');
+          return;
+        }
+
+        ['auth', 'dashboard', 'schedule', 'homework', 'admin'].forEach(v => {
           const el = document.getElementById(`view-${v}`);
           if (el) {
             if (v === viewName) {
@@ -625,6 +846,7 @@
         }
         if (viewName === 'schedule') this.renderScheduleTimeline();
         if (viewName === 'homework') this.renderHomeworkList();
+        if (viewName === 'admin') this.renderAdminPanel();
       }
 
       renderDashboard() {
@@ -767,6 +989,153 @@
               </div>
             </div>`;
         }).join('');
+      }
+
+      // ===================================================================
+      // ADMIN MEMBER MANAGEMENT METHODS
+      // ===================================================================
+      renderAdminPanel() {
+        document.getElementById('admin-stat-total-users').textContent = this.members.length;
+        document.getElementById('admin-stat-admin-count').textContent = this.members.filter(m => m.role === 'admin').length;
+        document.getElementById('admin-stat-schedules').textContent = this.schedules.length;
+        document.getElementById('admin-stat-homeworks').textContent = this.homeworks.length;
+
+        this.filterMembers();
+      }
+
+      filterMembers() {
+        const query = (document.getElementById('admin-search-input')?.value || '').toLowerCase().trim();
+        const roleFilter = document.getElementById('admin-role-filter')?.value || 'all';
+        const statusFilter = document.getElementById('admin-status-filter')?.value || 'all';
+
+        const filtered = this.members.filter(m => {
+          const matchQuery = !query || m.name.toLowerCase().includes(query) || m.email.toLowerCase().includes(query);
+          const matchRole = roleFilter === 'all' || m.role === roleFilter;
+          const matchStatus = statusFilter === 'all' || m.status === statusFilter;
+          return matchQuery && matchRole && matchStatus;
+        });
+
+        const tbody = document.getElementById('admin-members-table-body');
+        if (!tbody) return;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="p-8 text-center text-gray-400">
+                <span class="material-symbols-outlined text-4xl block mb-1">person_search</span>
+                ไม่พบสมาชิกที่ค้นหา
+              </td>
+            </tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(m => {
+          const isAdmin = m.role === 'admin';
+          const isActive = m.status === 'active';
+
+          return `
+            <tr class="hover:bg-amber-50/30 transition-colors">
+              <td class="p-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-full ${isAdmin ? 'bg-amber-500' : 'bg-blue-600'} text-white flex items-center justify-center font-bold text-xs">
+                    ${m.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <span class="font-bold text-gray-800 block">${this.escapeHtml(m.name)}</span>
+                    <span class="text-gray-400 text-[11px]">${this.escapeHtml(m.email)}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="p-4">
+                ${isAdmin ? 
+                  `<span class="px-2.5 py-1 bg-amber-100 text-amber-800 font-extrabold rounded-full text-[10px] inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">shield_person</span> Admin</span>` : 
+                  `<span class="px-2.5 py-1 bg-blue-100 text-blue-800 font-extrabold rounded-full text-[10px] inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">school</span> Student</span>`
+                }
+              </td>
+              <td class="p-4 text-gray-500 text-[11px]">${m.created_at || '2026-08-01'}</td>
+              <td class="p-4">
+                ${isActive ? 
+                  `<span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 font-semibold rounded-full text-[10px]">🟢 ใช้งานปกติ</span>` : 
+                  `<span class="px-2 py-0.5 bg-red-100 text-red-700 font-semibold rounded-full text-[10px]">🔴 ระงับใช้งาน</span>`
+                }
+              </td>
+              <td class="p-4 text-center">
+                <div class="flex items-center justify-center gap-1">
+                  <button onclick="app.toggleMemberRole('${m.id}')" title="สลับบทบาท (Admin/Student)" class="p-1.5 hover:bg-amber-100 rounded-lg text-amber-700">
+                    <span class="material-symbols-outlined text-[18px]">published_with_changes</span>
+                  </button>
+                  <button onclick="app.toggleMemberStatus('${m.id}')" title="${isActive ? 'ระงับการใช้งาน' : 'คืนสิทธิ์ใช้งาน'}" class="p-1.5 hover:bg-gray-100 rounded-lg ${isActive ? 'text-amber-600' : 'text-emerald-600'}">
+                    <span class="material-symbols-outlined text-[18px]">${isActive ? 'block' : 'check_circle'}</span>
+                  </button>
+                  <button onclick="app.deleteMember('${m.id}')" title="ลบสมาชิก" class="p-1.5 hover:bg-red-100 rounded-lg text-red-600">
+                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      openAddMemberModal() {
+        document.getElementById('modal-add-member').classList.remove('hidden');
+      }
+
+      handleSaveMember(e) {
+        e.preventDefault();
+        const name = document.getElementById('new-mem-name').value.trim();
+        const email = document.getElementById('new-mem-email').value.trim();
+        const role = document.getElementById('new-mem-role').value;
+
+        if (!name || !email) return this.showToast('กรุณากรอกข้อมูลให้ครบถ้วน', 'warning');
+
+        if (this.members.some(m => m.email.toLowerCase() === email.toLowerCase())) {
+          return this.showToast('อีเมลนี้ถูกใช้งานในระบบแล้ว', 'error');
+        }
+
+        const newMem = {
+          id: 'usr_' + Date.now(),
+          name: name,
+          email: email,
+          role: role,
+          status: 'active',
+          created_at: new Date().toISOString().split('T')[0]
+        };
+
+        this.members.push(newMem);
+        localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.MEMBERS, JSON.stringify(this.members));
+        this.showToast(`เพิ่มสมาชิก ${name} สำเร็จ!`, 'success');
+        document.getElementById('modal-add-member').classList.add('hidden');
+        document.getElementById('add-member-form').reset();
+        this.renderAdminPanel();
+      }
+
+      toggleMemberRole(id) {
+        const mem = this.members.find(m => m.id === id);
+        if (!mem) return;
+        mem.role = (mem.role === 'admin') ? 'student' : 'admin';
+        localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.MEMBERS, JSON.stringify(this.members));
+        this.showToast(`เปลี่ยนสิทธิ์ ${mem.name} เป็น ${mem.role.toUpperCase()} เรียบร้อย`, 'info');
+        this.renderAdminPanel();
+      }
+
+      toggleMemberStatus(id) {
+        const mem = this.members.find(m => m.id === id);
+        if (!mem) return;
+        mem.status = (mem.status === 'active') ? 'suspended' : 'active';
+        localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.MEMBERS, JSON.stringify(this.members));
+        this.showToast(`อัปเดตสถานะ ${mem.name} เป็น ${mem.status.toUpperCase()}`, 'info');
+        this.renderAdminPanel();
+      }
+
+      deleteMember(id) {
+        const mem = this.members.find(m => m.id === id);
+        if (!mem) return;
+        if (!confirm(`คุณต้องการลบสมาชิก "${mem.name}" ใช่หรือไม่?`)) return;
+
+        this.members = this.members.filter(m => m.id !== id);
+        localStorage.setItem(window.APP_CONFIG.STORAGE_KEYS.MEMBERS, JSON.stringify(this.members));
+        this.showToast(`ลบสมาชิก ${mem.name} เรียบร้อยแล้ว`, 'success');
+        this.renderAdminPanel();
       }
 
       openAddScheduleModal() {
